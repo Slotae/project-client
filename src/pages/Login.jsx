@@ -18,7 +18,7 @@ const writeLocalUsers = (users) => {
 
 const createLocalToken = (email) => `local-token:${email}:${Date.now()}`;
 
-export default function Login() {
+export default function Login({ onGuestChange }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -37,7 +37,9 @@ export default function Login() {
 
       console.log(res.data);
 
+      localStorage.removeItem("guest");
       localStorage.setItem("token", res.data.token);
+      onGuestChange?.(false);
       nav("/notes");
     } catch (err) {
       if (err.response) {
@@ -59,7 +61,9 @@ export default function Login() {
         return;
       }
 
+      localStorage.removeItem("guest");
       localStorage.setItem("token", createLocalToken(normalizedEmail));
+      onGuestChange?.(false);
       setMessage("Server unavailable. Logged in with local account.");
       nav("/notes");
     }
@@ -75,7 +79,9 @@ export default function Login() {
 
       console.log(res.data);
 
+      localStorage.removeItem("guest");
       localStorage.setItem("token", res.data.token);
+      onGuestChange?.(false);
       nav("/notes");
     } catch (err) {
       if (err.response) {
@@ -102,10 +108,19 @@ export default function Login() {
         { email: normalizedEmail, password }
       ]);
 
+      localStorage.removeItem("guest");
       localStorage.setItem("token", createLocalToken(normalizedEmail));
+      onGuestChange?.(false);
       setMessage("Server unavailable. Account created locally.");
       nav("/notes");
     }
+  };
+
+  const continueAsGuest = () => {
+    localStorage.removeItem("token");
+    localStorage.setItem("guest", "true");
+    onGuestChange?.(true);
+    nav("/notes");
   };
 
   return (
@@ -127,7 +142,7 @@ export default function Login() {
 
         <div className="card auth-card">
           <p className="eyebrow">Welcome back</p>
-          <h2>Enter your board</h2>
+          <h2>Hello How are you</h2>
           <p className="subtitle">Sign in to keep building your curated visual collection.</p>
 
           <input
@@ -151,9 +166,13 @@ export default function Login() {
             <button className="btn" onClick={login}>
               Login
             </button>
+            
 
             <button className="btn btn-secondary" onClick={register}>
-              สมัครสมาชิก
+              Register
+            </button>
+            <button className="btn btn-secondary" onClick={continueAsGuest} type="button">
+              Continue as Guest
             </button>
           </div>
         </div>
